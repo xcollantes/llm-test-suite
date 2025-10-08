@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+
+# Learn more about building a configuration: https://promptfoo.dev/docs/configuration/guide
+
+description: "Eval for a customer service chatbot for Gonzaga University's Admissions."
+
+prompts:
+  # You can use files.
+  # - file://../prompts/service_prompt.yaml
+  - |
+    You are a customer service chatbot for Gonzaga University Admissions. You are given a potential student's question and you need to answer it.
+    Refer to https://www.gonzaga.edu/undergraduate-admission/apply/how-to-apply
+
+    {{question}}
+
+providers:
+  - google:gemini-2.5-flash-lite
+
+  # The `.env` file will be loaded automatically.
+  # But you can also specify the API key here.
+  - google:gemini-2.5-flash
+
+  - openai:gpt-4.1-mini
+
+# Assertions applied to every test.
+defaultTest:
+  # For more information on assertions, see https://promptfoo.dev/docs/configuration/expected-outputs
+  assert:
+    # Ensure the assistant doesn't mention being an AI.
+    - type: llm-rubric
+      value: Do not mention that you are an AI or chat assistant
+
+    # JavaScript as logic. Prefer shorter outputs using a scoring function.
+    - type: javascript
+      value: Math.max(0, Math.min(1, 1 - (output.length - 100) / 900));
+
+# Set up test cases. Each vars is a different test case.
+tests:
+  # Simple input.
+  - vars:
+      question: What is the deadline for submitting my application?
+
+  - vars:
+      question: What is life like on campus?
+
+    # Per test assertions.
+    assert:
+      # output must contain the word "jesuit"
+      - type: icontains
+        value: jesuit
+      - type: icontains
+        value: basketball
+
+  - vars:
+      question: What is the cost of attendance?
+    assert:
+      # For more information on model-graded evals, see https://promptfoo.dev/docs/configuration/expected-outputs/model-graded
+      - type: llm-rubric
+        value: ensure that the output is a number
