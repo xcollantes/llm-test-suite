@@ -18,7 +18,9 @@ providers:
 
   # The `.env` file will be loaded automatically.
   # But you can also specify the API key here.
-  - google:gemini-2.5-flash
+  - id: google:gemini-2.5-flash
+    config:
+      apiKey: ${GOOGLE_API_KEY}
 
   - openai:gpt-4.1-mini
 
@@ -34,6 +36,11 @@ defaultTest:
     - type: javascript
       value: Math.max(0, Math.min(1, 1 - (output.length - 100) / 900));
 
+# Configure evaluation options.
+evaluateOptions:
+  # Useful to not get rate limited by the provider API.
+  delay: 1000
+
 # Set up test cases. Each vars is a different test case.
 tests:
   # Simple input.
@@ -45,11 +52,11 @@ tests:
 
     # Per test assertions.
     assert:
-      # output must contain the word "jesuit"
+      # output must contain the word "campus"
       - type: icontains
-        value: jesuit
+        value: campus
       - type: icontains
-        value: basketball
+        value: activities
 
   - vars:
       question: What is the cost of attendance?
